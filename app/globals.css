@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-hand: var(--font-gaegu), "Nanum Pen Script", cursive;
+  --color-desk: var(--desk);
+  --color-desk-ink: var(--desk-ink);
+  --color-desk-muted: var(--desk-muted);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-pop: var(--pop);
+  --color-line: var(--line);
+  --shadow-paper: 0 1px 2px rgb(40 20 30 / .08), 0 14px 28px -16px rgb(40 20 30 / .35);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--desk, #FBE1E6);
+  color: var(--desk-ink, #3A2230);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+
+/* Paper goods. Masks cut the edges, so shadows go on a wrapper via drop-shadow. */
+.stamp {
+  --r: 4px;
+  padding: calc(2.5 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.receipt { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100% }
+.grid-paper {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.tag { position: relative; clip-path: polygon(20% 0, 80% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); border-radius: 0 0 4px 4px }
+.ruled { background: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px) }
+.barcode { background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px) }
+.highlight { background: linear-gradient(transparent 55%, var(--pop) 55% 92%, transparent 92%) }
+.tape { background: color-mix(in srgb, var(--pop) 80%, transparent); clip-path: polygon(0 8%, 3% 30%, 0 52%, 3% 74%, 0 96%, 100% 100%, 97% 76%, 100% 54%, 97% 32%, 100% 6%) }
+
+@keyframes fall { 0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0 } 8% { opacity: 1 } 100% { transform: translate3d(60px, 100svh, 0) rotate(540deg); opacity: 0 } }
+@keyframes drift { 0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0 } 10% { opacity: 1 } 35% { transform: translate3d(-40px, 35svh, 0) rotate(160deg) } 70% { transform: translate3d(40px, 70svh, 0) rotate(320deg) } 100% { transform: translate3d(-10px, 100svh, 0) rotate(480deg); opacity: 0 } }
+@keyframes sway { 0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0 } 8% { opacity: 1 } 50% { transform: translate3d(-30px, 50svh, 0) rotate(200deg) } 100% { transform: translate3d(30px, 100svh, 0) rotate(400deg); opacity: 0 } }
+@keyframes float { 0% { transform: translate3d(0, 100svh, 0) scale(.6); opacity: 0 } 15% { opacity: .9 } 100% { transform: translate3d(0, -40px, 0) scale(1.1); opacity: 0 } }
+@keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.7) } 50% { opacity: 1; transform: scale(1) } }
+@keyframes wave { from { background-position-x: 0 } to { background-position-x: var(--tile) } }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1) rotate(-3deg) } 50% { transform: scale(.9, 1.12) rotate(3deg) } }
+@keyframes smoke { 0% { opacity: .7; transform: translate3d(0, 0, 0) scale(.6) } 100% { opacity: 0; transform: translate3d(var(--sx, 0), -80px, 0) scale(1.8) } }
+@keyframes confetti { 0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1 } 100% { transform: translate3d(var(--dx, 0), 520px, 0) rotate(600deg); opacity: 0 } }
+
+/* Folded letter → full letter. */
+::view-transition-group(letter) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2, .8, .2, 1) }
+
+.paused * { animation-play-state: paused !important }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+  .particles { display: none }
 }

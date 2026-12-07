@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# happy-birthday
 
-## Getting Started
+이름과 생년월일을 쿼리스트링으로 받아 생일 축하 카드 페이지를 만들어 주는 Next.js 앱.
 
-First, run the development server:
+- 생일 달의 계절(3–5월 봄, 6–8월 여름, 9–11월 가을, 12–2월 겨울)이 색과 애니메이션을 정한다.
+- 태어난 해 콘텐츠: 그해 사건·노래(1980–2010년생), 띠(설날 기준)·별자리·탄생석·그날 밤 달 모양·절기·서울 일출/일몰, 살아온 날 등 숫자 카드.
+- 그 밖에: 같은 해 출생아 수, 최저시급, 행성 나이, 생일 별빛, 그때 몇 살이었나, 다가오는 기념일, 태어난 날 지하철·버스·우편 요금(서울시·우정사업본부 공식 표 기준).
+- 문구·숫자 카드·애니메이션 조합은 `이름 + 생일 + 올해` 시드로 고른다. 같은 해에는 다시 열어도 같고, 해마다 바뀐다.
+- 카카오톡 등에 링크를 붙이면 이름이 들어간 썸네일(OG 이미지, `/og`)이 뜬다.
+- 쿼리 없이 `/`로 들어가면 카드 만들기 폼이 나온다.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 쿼리스트링
+
+| 파라미터 | 필수 | 형식 | 설명 |
+|---|---|---|---|
+| `name` | O | 문자열, 최대 20자 | 받는 사람 이름 |
+| `birth` | O | `YYYY-MM-DD`, `YYYY.MM.DD`, `YYYYMMDD` | 생년월일 (1900년 ~ 올해) |
+| `tone` | | `polite` | 존댓말. 없거나 다른 값이면 반말 |
+| `from` | | 문자열, 최대 20자 | 보내는 사람. 편지 서명과 카톡 미리보기 설명에 표시 |
+| `msg` | | 문자열, 최대 100자 | 직접 쓴 한마디. 있으면 자동 편지 대신 들어감 |
+
+```
+/?name=하린&birth=1995-04-12
+/?name=하린&birth=19950412&from=민수
+/?name=도윤&birth=1988-07-23&tone=polite&from=김팀장&msg=올해도 고마웠어요
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- 한글·공백은 URL 인코딩한다. 만들기 폼을 쓰면 알아서 처리된다.
+- `birth` 구분자는 한 가지만 쓴다(`1995-04.12` 불가).
+- `name`·`birth`가 없거나 형식이 틀리면(예: `1995-02-30`) 카드 대신 만들기 폼이 나온다.
+- 앞뒤 공백은 지우고, 연속 공백은 하나로 줄이고, 최대 길이를 넘으면 자른다.
+- 2월 29일생은 평년엔 2월 28일 생일로 계산한다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### OG 이미지
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`/og?name=...&birth=...&tone=...` → 1200×630 PNG. 카드 페이지의 `og:image`가 자동으로 가리킨다.
 
-## Learn More
+## 개발
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev     # http://localhost:3000
+npm run build   # 프로덕션 빌드 (타입 체크 포함)
+npm run lint
+node lib/birthday.check.ts   # 날짜·숫자 카드 self-check
+node lib/extras.check.ts     # 추가 콘텐츠 self-check
+```
