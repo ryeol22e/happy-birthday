@@ -32,7 +32,7 @@ export function buildCard(input: CardInput, today: { y: number; m: number; d: nu
     moon: moonPhase(moonAge(y, m, d)),
     heroSub: t(tone, pick(rnd, HERO_SUB[season])),
     letter: input.msg ?? t(tone, pick(rnd, LETTERS)),
-    cake: { before: t(tone, cake.before), after: t(tone, cake.after) },
+    cake: { before: t(tone, cake.before).replace("{n}", String(age)), after: t(tone, cake.after) },
     stats: pickN(rnd, STATS.map((f) => f({ days, age, birth: input.birth, until: celebrated })).filter((s) => s !== null), 4),
     particles: makeParticles(pick(rnd, PARTICLES[season]), rnd),
     envelope: pick(rnd, ENVELOPES),

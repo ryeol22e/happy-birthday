@@ -45,10 +45,11 @@ export const LETTERS: T[] = [
   { casual: "평소엔 이런 말 잘 안 하지만\n오늘은 해야지. 생일 축하해.\n올해는 신경 쓰이는 일보다\n웃고 넘길 일이 더 많았으면.", polite: "평소엔 이런 말씀 잘 못 드리지만\n오늘은 해야죠. 생일 축하드려요.\n올해는 신경 쓰이는 일보다\n웃고 넘길 일이 더 많으셨으면 해요." },
 ];
 
+/** Last item in the envelope. `{n}` = which birthday. Keep 3 pairs: the seeded pick index depends on the count. */
 export const CAKE: { before: T; after: T }[] = [
-  { before: { casual: "소원 하나 정했어?", polite: "소원 하나 정하셨어요?" }, after: { casual: "올해 안에 이뤄지면 좋겠다", polite: "올해 안에 꼭 이뤄지면 좋겠어요" } },
-  { before: { casual: "거창한 거 말고 현실적인 소원 하나", polite: "거창한 것 말고 소소한 소원 하나" }, after: { casual: "좋아, 이제 케이크 자르자", polite: "이제 케이크 드실 차례예요" } },
-  { before: { casual: "끄기 전에 3초만 생각해 봐", polite: "끄기 전에 3초만 떠올려 보세요" }, after: { casual: "방금 생각한 거 잘 풀렸으면", polite: "방금 떠올리신 일 잘 풀리셨으면 해요" } },
+  { before: { casual: "거창한 거 말고, 소원 하나 정했어?", polite: "거창한 것 말고, 소원 하나 정하셨어요?" }, after: { casual: "잘 껐네. 소원은 원래 비밀로 두는 거래", polite: "잘 끄셨어요. 소원은 비밀로 두는 거래요" } },
+  { before: { casual: "{n}번째 생일 초야. 한 번에 꺼 봐", polite: "{n}번째 생일 초예요. 한 번에 꺼 보세요" }, after: { casual: "한 번에 껐네. 올해 출발이 좋다", polite: "한 번에 끄셨네요. 올해 출발이 좋아요" } },
+  { before: { casual: "초는 미리 켜 뒀어. 이제 불어 볼래?", polite: "초는 미리 켜 뒀어요. 불어 보실래요?" }, after: { casual: "꺼졌다. 내가 준비한 건 여기까지야", polite: "꺼졌어요. 제가 준비한 건 여기까지예요" } },
 ];
 
 export type Stat = { value: string; unit: string; label: string };

@@ -369,12 +369,9 @@ export function CardView({ card }: Readonly<{ card: Card }>) {
               </section>
             )}
 
-            {/* 6. Cake */}
-            <Cake
-              before={card.cake.before}
-              after={card.cake.after}
-              hint={[say("버튼을 누르면 촛불이 꺼져", "버튼을 누르면 촛불이 꺼져요"), say("오늘 하루 잘 보내", "오늘 하루 잘 보내세요")]}
-            />
+            {/* 6. Cake: the last thing in the envelope, mirroring "편지 말고 몇 가지 더 넣어 뒀어" */}
+            <p className="px-6 pt-2 text-center font-hand text-[26px] leading-snug font-bold whitespace-pre-line">{say("케이크는 봉투에 안 들어가서\n그려 넣었어", "케이크는 봉투에 안 들어가서\n그려 넣었어요")}</p>
+            <Cake before={card.cake.before} after={card.cake.after} />
 
             {/* 나도 생일 카드 만들기 — 잠시 숨김
             <div className="px-6 pb-16">

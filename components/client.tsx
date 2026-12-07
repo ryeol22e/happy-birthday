@@ -223,12 +223,13 @@ export function CardOpening({ variant, arrival, to, stamp, sticker, peek, letter
 const CONFETTI = ["var(--accent)", "var(--paper)", "var(--pop)", "var(--accent-ink)", "var(--line)"];
 const SPRINKLES = [[42, 150, 20], [70, 168, -30], [98, 146, 45], [130, 170, 10], [160, 150, -40], [188, 166, 30], [206, 144, -15]];
 
-export function Cake({ before, after, hint }: Readonly<{ before: string; after: string; hint: [string, string] }>) {
+/** A small folded birthday card: cake printed on the top half, the line and the candle control on the bottom half. */
+export function Cake({ before, after }: Readonly<{ before: string; after: string }>) {
   const [blown, setBlown] = useState(false);
   return (
-    <section className="relative flex flex-col items-center gap-5 overflow-hidden px-6 py-16">
+    <section className="relative overflow-hidden px-6 pt-6 pb-20">
       {blown && (
-        <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div aria-hidden className="pointer-events-none absolute inset-0 motion-reduce:hidden">
           {Array.from({ length: 22 }, (_, i) => (
             <span
               key={i}
@@ -246,54 +247,64 @@ export function Cake({ before, after, hint }: Readonly<{ before: string; after: 
           ))}
         </div>
       )}
-      <h2 aria-live="polite" className="text-center font-hand text-[32px] leading-snug font-bold text-balance text-desk-ink">{blown ? after : before}</h2>
-      <div aria-hidden className="relative h-[200px] w-[240px]">
-        {blown ? (
-          <span className="absolute top-[10px] left-[116px]">
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="absolute size-3 rounded-full bg-desk-muted/50"
-                style={{ ["--sx" as string]: `${(i - 1) * 14}px`, animation: `smoke 1.8s ease-out ${i * 0.25}s both` }}
+      <div className="mx-auto max-w-[340px] -rotate-1 rounded-sm bg-paper text-ink shadow-paper">
+        <div className="flex justify-center rounded-t-sm px-6 pt-9 pb-5" style={{ background: "color-mix(in srgb, var(--line) 45%, var(--paper))" }}>
+          <div className="relative h-[200px] w-[240px]">
+            {blown ? (
+              <span aria-hidden className="absolute top-[10px] left-[116px]">
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="absolute size-3 rounded-full bg-desk-muted/50"
+                    style={{ ["--sx" as string]: `${(i - 1) * 14}px`, animation: `smoke 1.8s ease-out ${i * 0.25}s both` }}
+                  />
+                ))}
+              </span>
+            ) : (
+              <div
+                aria-hidden
+                className="absolute top-0 left-[112px] h-[26px] w-4 origin-bottom"
+                style={{
+                  borderRadius: "50% 50% 50% 50% / 60% 60% 40% 40%",
+                  background: "#FFB84D",
+                  boxShadow: "0 0 22px 6px rgba(255,184,77,.55)",
+                  animation: "flicker .9s ease-in-out infinite",
+                }}
               />
-            ))}
-          </span>
-        ) : (
-          <div
-            className="absolute top-0 left-[112px] h-[26px] w-4 origin-bottom"
-            style={{
-              borderRadius: "50% 50% 50% 50% / 60% 60% 40% 40%",
-              background: "#FFB84D",
-              boxShadow: "0 0 22px 6px rgba(255,184,77,.55)",
-              animation: "flicker .9s ease-in-out infinite",
-            }}
-          />
-        )}
-        <svg viewBox="0 0 240 200" className="absolute inset-0 size-full">
-          <defs>
-            <pattern id="candle-stripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-              <rect width="8" height="8" fill="var(--paper)" /><rect width="4" height="8" fill="var(--accent)" />
-            </pattern>
-          </defs>
-          <ellipse cx="120" cy="190" rx="112" ry="9" fill="var(--ink)" opacity=".12" />
-          <rect x="20" y="108" width="200" height="80" rx="16" fill="var(--accent)" />
-          <rect x="20" y="108" width="200" height="16" rx="8" fill="var(--paper)" />
-          {[34, 58, 86, 112, 140, 166, 192, 208].map((x, i) => <circle key={x} cx={x} cy="124" r={i % 2 ? 6 : 8} fill="var(--paper)" />)}
-          {SPRINKLES.map(([x, y, r]) => <rect key={x} x={x} y={y} width="10" height="4" rx="2" fill="var(--pop)" transform={`rotate(${r} ${x + 5} ${y + 2})`} />)}
-          <rect x="52" y="64" width="136" height="50" rx="14" fill="var(--pop)" />
-          <rect x="52" y="64" width="136" height="12" rx="6" fill="var(--paper)" />
-          {[66, 92, 120, 148, 174].map((x, i) => <circle key={x} cx={x} cy="76" r={i % 2 ? 5 : 6.5} fill="var(--paper)" />)}
-          <rect x="114" y="26" width="12" height="40" rx="3" fill="url(#candle-stripe)" />
-        </svg>
+            )}
+            <svg aria-hidden viewBox="0 0 240 200" className="absolute inset-0 size-full">
+              <defs>
+                <pattern id="candle-stripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                  <rect width="8" height="8" fill="var(--paper)" /><rect width="4" height="8" fill="var(--accent)" />
+                </pattern>
+              </defs>
+              <ellipse cx="120" cy="190" rx="112" ry="9" fill="var(--ink)" opacity=".12" />
+              <rect x="20" y="108" width="200" height="80" rx="16" fill="var(--accent)" />
+              <rect x="20" y="108" width="200" height="16" rx="8" fill="var(--paper)" />
+              {[34, 58, 86, 112, 140, 166, 192, 208].map((x, i) => <circle key={x} cx={x} cy="124" r={i % 2 ? 6 : 8} fill="var(--paper)" />)}
+              {SPRINKLES.map(([x, y, r]) => <rect key={x} x={x} y={y} width="10" height="4" rx="2" fill="var(--pop)" transform={`rotate(${r} ${x + 5} ${y + 2})`} />)}
+              <rect x="52" y="64" width="136" height="50" rx="14" fill="var(--pop)" />
+              <rect x="52" y="64" width="136" height="12" rx="6" fill="var(--paper)" />
+              {[66, 92, 120, 148, 174].map((x, i) => <circle key={x} cx={x} cy="76" r={i % 2 ? 5 : 6.5} fill="var(--paper)" />)}
+              <rect x="114" y="26" width="12" height="40" rx="3" fill="url(#candle-stripe)" />
+            </svg>
+            {/* The candle is what people tap; the real control is the button below. */}
+            {!blown && <button type="button" tabIndex={-1} aria-hidden onClick={() => setBlown(true)} className="absolute inset-0 cursor-pointer" />}
+          </div>
+        </div>
+        {/* Fold crease */}
+        <div aria-hidden className="h-3 bg-gradient-to-b from-ink/10 to-transparent" />
+        <div className="flex flex-col items-center gap-1 px-6 pt-3 pb-6">
+          <h2 aria-live="polite" className="text-center font-hand text-[28px] leading-snug font-bold text-balance">{blown ? after : before}</h2>
+          <button
+            type="button"
+            onClick={() => setBlown(!blown)}
+            className={`min-h-11 cursor-pointer px-4 font-hand font-bold underline decoration-2 underline-offset-[6px] ${blown ? "text-[20px] text-muted" : "text-[26px] text-accent-ink"}`}
+          >
+            {blown ? "다시 켜기" : "촛불 끄기"}
+          </button>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={() => setBlown(!blown)}
-        className="min-h-[52px] cursor-pointer rounded-full bg-desk-ink px-7 text-base font-semibold text-desk"
-      >
-        {blown ? "촛불 다시 켜기" : "소원 빌고 촛불 끄기"}
-      </button>
-      <p className="text-center text-sm text-desk-muted">{blown ? hint[1] : hint[0]}</p>
     </section>
   );
 }
