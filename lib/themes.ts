@@ -58,6 +58,14 @@ export const PARTICLES: Record<Season, ParticleSet[]> = {
   ],
 };
 
+/** Hero photos (Unsplash License, see public/seasons/CREDITS.md), one picked by seed. */
+export const PHOTOS: Record<Season, string[]> = {
+  spring: ["/seasons/spring-palace.jpg", "/seasons/spring-river.jpg"],
+  summer: ["/seasons/summer-bamboo.jpg", "/seasons/summer-sunflower.jpg"],
+  autumn: ["/seasons/autumn-1.jpg", "/seasons/autumn-2.jpg"],
+  winter: ["/seasons/winter-1.jpg", "/seasons/winter-2.jpg"],
+};
+
 /** Envelope pattern variants (flap/border), picked by seed. */
 export const ENVELOPES = ["airmail", "dots", "gingham"] as const;
 export type EnvelopeStyle = (typeof ENVELOPES)[number];

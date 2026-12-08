@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // The OG route reads the hero photos from disk.
+  outputFileTracingIncludes: { "/og": ["./public/seasons/**/*"] },
+  // 90 for the full-bleed hero photo (default allowlist is [75] only).
+  images: { qualities: [75, 90] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

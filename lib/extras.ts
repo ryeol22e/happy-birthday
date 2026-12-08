@@ -140,7 +140,7 @@ const TERMS = ["춘분", "청명", "곡우", "입하", "소만", "망종", "하�
   "추분", "한로", "상강", "입동", "소설", "대설", "동지", "소한", "대한", "입춘", "우수", "경칩"];
 /** 24절기 in effect on the date (KST): the term name and how many days since it began (0 = that very day). */
 export function solarTerm(date: Ymd) {
-  const termAt = (x: Ymd) => Math.floor(sun(ms(x) + 15 * 3600_000).lon / 15); // end of the KST day
+  const termAt = (x: Ymd) => Math.floor(sun(ms(x) + 15 * 3_600_000).lon / 15); // end of the KST day
   const idx = termAt(date);
   let since = 0;
   while (termAt(ymd(ms(date) - (since + 1) * DAY)) === idx) since++;
@@ -154,7 +154,7 @@ const hm = (t: number) =>
 export function seoulDaylight(date: Ymd) {
   // Iterate twice: the sun's position at the event itself, not at noon.
   const event = (sign: 1 | -1) => {
-    let t = ms(date) + 3 * 3600_000; // ≈ local noon in UTC
+    let t = ms(date) + 3 * 3_600_000; // ≈ local noon in UTC
     for (let i = 0; i < 2; i++) {
       const s = sun(t);
       const cosH = (Math.cos(90.833 * RAD) - Math.sin(SEOUL.lat * RAD) * Math.sin(s.dec * RAD)) / (Math.cos(SEOUL.lat * RAD) * Math.cos(s.dec * RAD));
@@ -197,7 +197,7 @@ const priceOn = (rows: [Ymd, number][], at: Ymd) => rows.findLast(([start]) => m
 /** Prices in effect on the birth date vs today; items with no confirmed price for the birth date are left out. */
 export function pricesThenNow(birth: Ymd, today: Ymd) {
   return PRICES.flatMap(({ item, basis, rows }) => {
-    const then = priceOn(rows, birth);
-    return then === null ? [] : [{ item, basis, then, now: priceOn(rows, today)! }];
+    const atBirth = priceOn(rows, birth);
+    return atBirth === null ? [] : [{ item, basis, atBirth, now: priceOn(rows, today)! }];
   });
 }

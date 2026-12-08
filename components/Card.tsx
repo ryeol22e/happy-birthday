@@ -4,7 +4,7 @@ import type { Card } from "@/lib/card";
 import { describe } from "@/lib/copy";
 import { paletteVars } from "@/lib/themes";
 import { Scene, SeasonIcon } from "./Scene";
-import { Cake, CardOpening, CountUp, Particles } from "./client";
+import { Cake, CardOpening, CountUp, LensParticles } from "./client";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = ({ y, m, d }: { y: number; m: number; d: number }) => `${y}.${pad(m)}.${pad(d)}`;
@@ -74,9 +74,10 @@ export function CardView({ card }: Readonly<{ card: Card }>) {
     <main style={paletteVars(p)} className="min-h-svh bg-desk text-desk-ink">
       {/* Paint the page background in the season color too (overscroll areas). */}
       <style>{`body{background:${p.desk}}`}</style>
+      <LensParticles items={card.particles} />
       <CardOpening
-        heroStyle={{ background: `linear-gradient(${p.sky}, ${p.skyEnd})`, ["--desk" as string]: p.skyEnd, ["--desk-ink" as string]: p.skyInk, ["--desk-muted" as string]: p.skyMuted }}
-        backdrop={<><Scene season={card.season} palette={p} /><Particles items={card.particles} /></>}
+        heroStyle={{ background: p.desk, ["--desk-ink" as string]: "#fff", ["--desk-muted" as string]: "rgb(255 255 255 / .82)" }}
+        backdrop={<Scene photo={card.photo} season={card.season} />}
         variant={card.envelope}
         arrival={describe(input)}
         to={say(`To. ${name}`, `${name}님께`)}
@@ -316,7 +317,7 @@ export function CardView({ card }: Readonly<{ card: Card }>) {
                           <div className="tag flex w-[104px] flex-col items-center bg-paper px-2 pt-8 pb-4 text-center text-ink tabular-nums">
                             <span aria-hidden className="absolute top-3 left-1/2 size-3 -translate-x-1/2 rounded-full bg-desk shadow-[inset_0_1px_2px_rgb(0_0_0/.25)]" />
                             <span className="text-xs font-semibold text-muted">{p.item}</span>
-                            <span className="mt-1 font-hand text-[30px] leading-none font-bold text-accent-ink">{p.then.toLocaleString("ko-KR")}원</span>
+                            <span className="mt-1 font-hand text-[30px] leading-none font-bold text-accent-ink">{p.atBirth.toLocaleString("ko-KR")}원</span>
                             <span className="mt-3 w-full border-t border-dashed border-line pt-2 text-[11px] text-muted">지금 {p.now.toLocaleString("ko-KR")}원</span>
                             <span className="mt-0.5 text-[10px] leading-tight text-muted">{p.basis}</span>
                           </div>

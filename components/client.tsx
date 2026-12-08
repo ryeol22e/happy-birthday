@@ -6,6 +6,51 @@ import { type EnvelopeStyle, type Particle, SHAPE_PATHS } from "@/lib/themes";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Near (big, out of focus, quicker), in focus, far (small, slower) — like things drifting past a lens. */
+const DEPTH = [
+  { scale: 2.6, filter: "blur(2.5px)", opacity: 0.85, speed: 0.75 },
+  { scale: 1.2, filter: "drop-shadow(0 2px 2px rgb(0 0 0 / .3))", opacity: 1, speed: 1 },
+  { scale: 0.6, filter: "blur(.6px)", opacity: 0.8, speed: 1.4 },
+];
+
+/** Photographic stand-ins: snow is a soft dot (not a snowflake icon), water glints and bubbles stay round. */
+function LensShape({ p }: Readonly<{ p: Particle }>) {
+  if (p.shape === "dot" || p.shape === "flake")
+    return <span className="block rounded-full" style={{ width: p.size * 0.5, height: p.size * 0.5, background: p.color, boxShadow: `0 0 ${p.size * 0.6}px ${p.color}` }} />;
+  if (p.shape === "ring")
+    return <span className="block rounded-full border border-white/80 bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/.7),transparent_45%)]" style={{ width: p.size, height: p.size }} />;
+  return <svg aria-hidden width={p.size} height={p.size} viewBox="0 0 24 24" fill={p.color}><path d={SHAPE_PATHS[p.shape as keyof typeof SHAPE_PATHS]} /></svg>;
+}
+
+/** Season particles drifting over the whole page (fixed to the viewport, never catches taps). */
+export function LensParticles({ items }: Readonly<{ items: Particle[] }>) {
+  return (
+    <div aria-hidden className="particles pointer-events-none fixed inset-0 z-30 overflow-hidden">
+      {/* Each seeded particle twice, half a cycle apart, so the hero never looks empty (the seed stays untouched). */}
+      {[0, 1].flatMap((copy) => items.map((p) => {
+        const z = DEPTH[(p.id + copy) % 3];
+        const dur = p.duration * z.speed;
+        return (
+          <span
+            key={`${copy}-${p.id}`}
+            className="absolute will-change-transform"
+            style={{
+              left: `${(p.left + copy * 3.6) % 100}%`,
+              top: p.anim === "float" ? 0 : `${(p.top + copy * 47) % 90}%`,
+              // negative delay: already mid-flight on the first frame
+              animation: `${p.anim} ${dur.toFixed(1)}s ${p.anim === "twinkle" ? "ease-in-out" : "linear"} -${(p.delay + copy * dur / 2).toFixed(1)}s infinite both`,
+            }}
+          >
+            <span className="block" style={{ transform: `scale(${z.scale})`, filter: z.filter, opacity: z.opacity }}>
+              <LensShape p={p} />
+            </span>
+          </span>
+        );
+      }))}
+    </div>
+  );
+}
+
 /** Calls back while the element is on screen (or once, when `once`). */
 function useInView<T extends Element>(cb: (inView: boolean) => void, once = false) {
   const ref = useRef<T>(null);
@@ -21,43 +66,6 @@ function useInView<T extends Element>(cb: (inView: boolean) => void, once = fals
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return ref;
-}
-
-const CSS_SHAPE: Partial<Record<Particle["shape"], (p: Particle) => CSSProperties>> = {
-  dot: (p) => ({ width: p.size * 0.5, height: p.size * 0.5, borderRadius: "50%", background: p.color, boxShadow: `0 0 8px ${p.color}` }),
-  ring: (p) => ({ width: p.size, height: p.size, borderRadius: "50%", border: `2px solid ${p.color}` }),
-};
-
-function ParticleShape({ p }: Readonly<{ p: Particle }>) {
-  const css = CSS_SHAPE[p.shape];
-  if (css) return <span className="block" style={css(p)} />;
-  const d = SHAPE_PATHS[p.shape as keyof typeof SHAPE_PATHS];
-  return p.shape === "flake"
-    ? <svg aria-hidden width={p.size} height={p.size} viewBox="0 0 24 24" fill="none" stroke={p.color} strokeWidth="1.8" strokeLinecap="round"><path d={d} /></svg>
-    : <svg aria-hidden width={p.size} height={p.size} viewBox="0 0 24 24" fill={p.color}><path d={d} /></svg>;
-}
-
-/** Season particles; animation pauses while the hero is off screen. */
-export function Particles({ items }: Readonly<{ items: Particle[] }>) {
-  const [paused, setPaused] = useState(false);
-  const ref = useInView<HTMLDivElement>((v) => setPaused(!v));
-  return (
-    <div ref={ref} aria-hidden className={`particles pointer-events-none absolute inset-0 overflow-hidden ${paused ? "paused" : ""}`}>
-      {items.map((p) => (
-        <span
-          key={p.id}
-          className="absolute will-change-transform"
-          style={{
-            left: `${p.left}%`,
-            top: p.anim === "float" ? 0 : `${p.top}%`,
-            animation: `${p.anim} ${p.duration}s ${p.anim === "twinkle" ? "ease-in-out" : "linear"} ${p.delay}s infinite both`,
-          }}
-        >
-          <ParticleShape p={p} />
-        </span>
-      ))}
-    </div>
-  );
 }
 
 /** Number rolls up from 0 once visible. Server HTML already holds the final value. */
@@ -90,7 +98,7 @@ function Envelope({ variant, open, to, stamp, sticker, peek, onOpen }: Readonly<
   const ease = "cubic-bezier(.2,.8,.2,1)";
   return (
     <div
-      className="relative h-[210px] w-[320px] rounded-md shadow-paper [perspective:1000px]"
+      className="relative h-[210px] w-[320px] rounded-md shadow-[0_1px_1px_rgb(45_32_24/.2),0_8px_12px_-4px_rgb(45_32_24/.28),0_30px_50px_-14px_rgb(45_32_24/.5)] [perspective:1000px]"
       style={{
         background: variant === "airmail"
           ? "repeating-linear-gradient(-45deg, var(--accent) 0 12px, var(--paper) 12px 20px, var(--accent-ink) 20px 32px, var(--paper) 32px 40px)"
@@ -195,7 +203,7 @@ export function CardOpening({ variant, arrival, to, stamp, sticker, peek, letter
         ) : (
           <div className="relative flex w-full flex-col items-center">
             <div className="flex h-[150px] w-full items-end justify-center pb-7">
-              <p className="text-center font-hand text-[26px] leading-snug font-bold text-desk-ink transition-opacity duration-300" style={{ opacity: open ? 0 : 1 }}>
+              <p className="text-center font-hand text-[26px] leading-snug font-bold text-desk-ink [text-shadow:0_1px_12px_rgb(0_0_0/.45)] transition-opacity duration-300" style={{ opacity: open ? 0 : 1 }}>
                 {arrival}
               </p>
             </div>
@@ -207,7 +215,7 @@ export function CardOpening({ variant, arrival, to, stamp, sticker, peek, letter
                 type="button"
                 onClick={start}
                 disabled={open}
-                className="min-h-[52px] cursor-pointer rounded-full bg-desk-ink px-8 text-base font-semibold text-desk transition-opacity duration-300 disabled:opacity-0"
+                className="min-h-[48px] cursor-pointer rounded-full border border-white/75 bg-white/10 px-7 text-[15px] font-semibold text-white backdrop-blur-[2px] transition-opacity duration-300 disabled:opacity-0"
               >
                 카드 열어 보기
               </button>

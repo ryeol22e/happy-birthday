@@ -40,7 +40,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
 async function Content({ searchParams }: Readonly<{ searchParams: PageProps<"/">["searchParams"] }>) {
   const { sp, today, input } = await readInput(searchParams);
   if (!input) return <Create initialName={typeof sp.name === "string" ? sp.name.slice(0, 20) : ""} />;
-  return <CardView card={buildCard(input, today)} />;
+  return <CardView card={buildCard(input, today, typeof sp.photo === "string" ? sp.photo : undefined)} />;
 }
 
 export default function Page({ searchParams }: Readonly<PageProps<"/">>) {

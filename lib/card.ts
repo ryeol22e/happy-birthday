@@ -3,11 +3,17 @@ import {
   seasonOf, seededRandom, starSign, weekdayOf, zodiacAnimal,
 } from "./birthday";
 import { CAKE, HERO_SUB, LETTERS, STATS, t } from "./copy";
-import { ENVELOPES, PALETTES, PARTICLES, SEASON_LABEL, makeParticles } from "./themes";
+import { ENVELOPES, PALETTES, PARTICLES, PHOTOS, SEASON_LABEL, makeParticles } from "./themes";
 import { YEARS } from "./years";
 import { birthdayStar, minWageOn, momentsSince, planetAges, pricesThenNow, sameYearBirths, seoulDaylight, solarTerm, upcomingMilestones } from "./extras";
 
-export function buildCard(input: CardInput, today: { y: number; m: number; d: number }) {
+/** Always draws from rnd (later picks stay put); `override` = `?photo=1` preview param, used only if it names a photo. */
+function pickPhoto(rnd: () => number, photos: string[], override?: string) {
+  const seeded = pick(rnd, photos);
+  return photos[Number(override) - 1] ?? seeded;
+}
+
+export function buildCard(input: CardInput, today: { y: number; m: number; d: number }, photoOverride?: string) {
   const { y, m, d } = input.birth;
   const season = seasonOf(m);
   const celebrated = celebratedBirthday(input.birth, today);
@@ -48,6 +54,8 @@ export function buildCard(input: CardInput, today: { y: number; m: number; d: nu
       daylight: seoulDaylight(input.birth),
       prices: pricesThenNow(input.birth, today),
     },
+    // Last rnd() consumer: keep it after `extras`.
+    photo: pickPhoto(rnd, PHOTOS[season], photoOverride),
     facts: facts && {
       events: [...facts.events, { m, title: "", desc: "", isBirth: true as const }].sort((a, b) => a.m - b.m),
       songs: facts.songs,

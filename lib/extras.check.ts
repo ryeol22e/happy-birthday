@@ -43,9 +43,9 @@ assert.deepEqual(seoulDaylight({ y: 2026, m: 6, d: 21 }), { rise: "05:11", set: 
 assert.equal(seoulDaylight({ y: 1988, m: 7, d: 1 }).rise, "06:14");
 console.log("extras.check (sun): ok");
 
-assert.deepEqual(pricesThenNow({ y: 1995, m: 4, d: 12 }, { y: 2026, m: 12, d: 7 }).map((p) => [p.item, p.then, p.now]), [
+assert.deepEqual(pricesThenNow({ y: 1995, m: 4, d: 12 }, { y: 2026, m: 12, d: 7 }).map((p) => [p.item, p.atBirth, p.now]), [
   ["지하철 한 번", 350, 1550], ["시내버스 한 번", 320, 1500],
 ]);
 assert.equal(pricesThenNow({ y: 1985, m: 1, d: 1 }, { y: 2026, m: 12, d: 7 }).length, 0);
-assert.deepEqual(pricesThenNow({ y: 2026, m: 6, d: 30 }, { y: 2026, m: 7, d: 1 }).at(-1), { item: "편지 한 통", basis: "보통우편 25g", then: 430, now: 500 });
+assert.deepEqual(pricesThenNow({ y: 2026, m: 6, d: 30 }, { y: 2026, m: 7, d: 1 }).at(-1), { item: "편지 한 통", basis: "보통우편 25g", atBirth: 430, now: 500 });
 console.log("extras.check (prices): ok");

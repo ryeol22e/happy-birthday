@@ -7,7 +7,7 @@ import { SeasonIcon } from "./Scene";
 
 const field = "min-h-12 w-full rounded-xl border-2 border-line bg-paper px-4 text-base font-normal text-ink outline-none focus:border-accent";
 
-export function Create({ initialName = "" }: { initialName?: string }) {
+export function Create({ initialName = "" }: Readonly<{ initialName?: string }>) {
   const [name, setName] = useState(initialName);
   const [birth, setBirth] = useState("");
   const [tone, setTone] = useState<"casual" | "polite">("casual");
@@ -69,13 +69,13 @@ export function Create({ initialName = "" }: { initialName?: string }) {
         </div>
         <p className="-mt-4 text-center text-sm text-desk-muted">{ready ? `${SEASON_LABEL[season]}에 태어난 카드예요` : "생일을 넣으면 계절 색이 정해져요"}</p>
 
-        <form className="flex flex-col gap-5 rounded-sm bg-paper px-6 py-8 text-ink shadow-paper" onSubmit={(e) => { e.preventDefault(); if (ready) share(); }}>
+        <form className="flex flex-col gap-5 rounded-sm bg-paper px-6 py-8 text-ink shadow-paper" onSubmit={(e) => { e.preventDefault(); if (ready) void share(); }}>
           <label className="flex flex-col gap-2 text-sm font-semibold">
-            받는 사람 이름
+            <span>받는 사람 이름</span>
             <input className={field} value={name} maxLength={20} required onChange={(e) => setName(e.target.value)} placeholder="예: 하린" />
           </label>
           <label className="flex flex-col gap-2 text-sm font-semibold">
-            생년월일
+            <span>생년월일</span>
             <input className={field} type="date" value={birth} min="1900-01-01" required onChange={(e) => setBirth(e.target.value)} />
           </label>
           <fieldset className="flex flex-col gap-2">
